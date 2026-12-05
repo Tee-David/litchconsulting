@@ -322,7 +322,10 @@ export const auth = betterAuth({
             actorName: `Unknown device (${email})`,
             meta: {
               reason: (returned as { body?: { code?: string } }).body?.code ?? "failed",
-              ip: headers?.get("x-forwarded-for")?.split(",")[0]?.trim() || null,
+              ip:
+                headers?.get("cf-connecting-ip")?.trim() ||
+                headers?.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+                null,
               device: deviceOf(headers?.get("user-agent")),
             },
           });
@@ -332,6 +335,9 @@ export const auth = betterAuth({
   },
   advanced: {
     cookiePrefix: "litch",
+    // On the VM, Cloudflare sets `cf-connecting-ip`; the first `x-forwarded-for`
+    // entry can come from the client. Better Auth's sign-in limits key on this.
+    ipAddress: { ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"] },
     // On Vercel, Better Auth sends verification/reset mail as a background task;
     // without extending the function lifetime the serverless invocation returns
     // and the SMTP send is cut off (verification email never arrives). `after`

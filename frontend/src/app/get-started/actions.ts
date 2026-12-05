@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { z } from "zod";
-import { rateLimit, callerKey } from "@/lib/rate-limit";
+import { rateLimit, callerKey, callerIp } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { getCatalog } from "@/lib/services/catalog";
 import { isDisposableEmail } from "@/lib/block-disposable-email";
@@ -24,8 +24,8 @@ async function guard(scope: string, turnstileToken: unknown, opts: { turnstile?:
   const limited = await rateLimit(callerKey(h, scope), RULE);
   if (!limited.ok) return "Too many tries from this connection. Wait a little and try again.";
   if (opts.turnstile === false) return null;
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const ts = await verifyTurnstile(turnstileToken, ip);
+  const ip = callerIp(h);
+  const ts = await verifyTurnstile(turnstileToken, ip === "unknown" ? undefined : ip);
   if (!ts.ok) return ts.error;
   return null;
 }

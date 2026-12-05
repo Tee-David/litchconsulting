@@ -72,12 +72,15 @@ export async function rateLimit(key: string, rule: RateLimitRule): Promise<RateL
 }
 
 /**
- * The caller's IP. On Vercel the platform overwrites `x-forwarded-for`, so the
- * first entry is the real peer. A missing header shares one "unknown" bucket on
- * purpose — callers without it must not each get their own allowance.
+ * The caller's IP. On the VM the only way in is the Cloudflare Tunnel, and
+ * Cloudflare sets `cf-connecting-ip` itself, so it comes first. On Vercel the
+ * platform overwrites `x-forwarded-for`, so the first entry is the real peer.
+ * A missing header shares one "unknown" bucket on purpose — callers without it
+ * must not each get their own allowance.
  */
 export function callerIp(headers: Headers): string {
   return (
+    headers.get("cf-connecting-ip")?.trim() ||
     headers.get("x-real-ip")?.trim() ||
     headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     "unknown"
