@@ -8,7 +8,7 @@ Guidance for Claude when working in this repository.
 (financial reporting, modelling, taxation, forensic accounting, data analytics, advisory).
 A polished marketing site **and** a role-gated admin dashboard with an invoicing engine.
 
-- Live: https://www.litchconsulting.com (Vercel, auto-deploys `main`)
+- Live: https://www.litchconsulting.com (WDC Projects VM since 2026-12-05, auto-deploys `main` within 5 min; Vercel team blocked until 2027-01-03)
 - Repo: https://github.com/Tee-David/litchconsulting (`main`)
 - The web app lives in **`frontend/`** (Next.js full-stack). **`backend/`** is **LitchAI** — a
   separate Python pipeline that compiles client financial documents into formula-driven Excel
@@ -114,7 +114,7 @@ All mail is nodemailer/SMTP (`lib/email.ts`) — there is **no** Resend integrat
   the assistant silently drifts behind the product.
 - **⌘K palette:** `components/admin/command-palette.tsx` (cmdk) + `app/admin/command-actions.ts`
   (admin-guarded cross-entity search over clients/requests/invoices).
-- **Crons** (`vercel.json`, each guarded by `CRON_SECRET`): `/api/cron/outbox` `30 6 * * *`
+- **Crons** (`vercel.json` schedules, run on the VM by `litch-web-cron-<name>.timer`; each guarded by `CRON_SECRET`): `/api/cron/outbox` `30 6 * * *`
   (retry failed email), `/api/cron/sweep` `0 7 * * *` (Trash purge, due erasures, nudges, rate-limit
   rows), `/api/cron/reminders` `0 9 * * *` (invoice reminders), `/api/cron/backup` `30 3 * * *`
   (JSON snapshot to private R2 via `lib/backup/db-backup.ts`; Settings → Backups runs it on demand
@@ -196,7 +196,12 @@ Units/ops live in `backend/deploy/` (`litchai-api`, `litchai-worker`, backup + h
 
 ## Deploy
 
-Push to `main` → Vercel. Shared CockroachDB → schema changes (via `apply-schema.ts`) take
+Push to `main` → the WDC Projects VM builds and switches within 5 minutes
+(`frontend-autodeploy@litchweb`; user `litchweb`, `/srv/projects/litch-web`, port 3411, unit `litch-web`,
+tunnel `litch-web`, env `/etc/litchweb/env`). A failed build keeps the old release live. Full notes:
+`wdc` repo `docs/vm/README.md`. Env changes: edit `/etc/litchweb/env` on the VM (Vercel env is no
+longer used); `NEXT_PUBLIC_*` changes need a rebuild. The Vercel workflow is disabled, not deleted.
+Shared CockroachDB → schema changes (via `apply-schema.ts`) take
 effect on the live app immediately; no redeploy needed for data/schema.
 
 ## House style
