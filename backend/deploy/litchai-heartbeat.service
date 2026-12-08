@@ -7,4 +7,4 @@ Type=oneshot
 User=litch
 Group=litch
 WorkingDirectory=/srv/projects/litchconsulting/app/backend
-ExecStart=/usr/local/bin/litch-run /srv/projects/litchconsulting/venv/bin/python -c "from litchai.queue import heartbeat; heartbeat.defer()"
+ExecStart=/usr/local/bin/litch-run /srv/projects/litchconsulting/venv/bin/python -c "from litchai.queue import queue, heartbeat; queue.open(); heartbeat.defer(); queue.close()"

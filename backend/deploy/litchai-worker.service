@@ -11,8 +11,9 @@ User=litch
 Group=litch
 WorkingDirectory=/srv/projects/litchconsulting/app/backend
 ExecStart=/usr/local/bin/litch-run /srv/projects/litchconsulting/venv/bin/procrastinate --app=litchai.queue.queue worker
-Restart=on-failure
-RestartSec=5
+# always: the worker exits 0 when Postgres restarts (2026-12-02 outage), so on-failure never brought it back.
+Restart=always
+RestartSec=10
 Nice=5
 CPUQuota=150%
 MemoryHigh=3G
