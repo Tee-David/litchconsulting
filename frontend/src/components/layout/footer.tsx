@@ -212,6 +212,17 @@ export function Footer() {
             <CookieSettingsLink className="ml-2 underline-offset-4 hover:text-ink hover:underline dark:hover:text-white" />
           </p>
           <p>Clarity · Compliance · Confidence</p>
+          <p>
+            Website by{" "}
+            <a
+              href="https://wedigcreativity.com"
+              target="_blank"
+              rel="noopener"
+              className="underline-offset-4 hover:text-ink hover:underline dark:hover:text-white"
+            >
+              We Dig Creativity Team
+            </a>
+          </p>
         </div>
       </div>
     </footer>
