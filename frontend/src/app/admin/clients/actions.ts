@@ -15,6 +15,7 @@ import {
 } from "@/lib/db/schema";
 import { isAdmin, getSessionUser } from "@/lib/server-user";
 import { recordAudit } from "@/lib/audit";
+import { reportError } from "@/lib/report-error";
 
 export type ClientInput = {
   name?: string;
@@ -311,13 +312,13 @@ export async function inviteClientContactAction(input: { clientId: string; email
   if (!access) return { ok: false, error: "Choose what they can do." };
   try {
     const { invitation, token } = await createInvitation({ email: input.email, role: "client", clientId: input.clientId, access, invitedBy: me.id });
-    await sendInvitationEmail(invitation, token, me.name || me.email).catch((e) => console.error("[clients] contact invite email failed:", e));
+    await sendInvitationEmail(invitation, token, me.name || me.email).catch((e) => reportError("[clients] contact invite email failed", e));
     await recordAudit({ action: "invitation.created", entity: "invitation", entityId: invitation.id, actorId: me.id, actorName: me.name || me.email, meta: { email: invitation.email, role: "client", access, clientId: input.clientId } });
     revalidatePath(`/admin/clients/${input.clientId}`);
     return { ok: true, id: input.clientId };
   } catch (err) {
     if (err instanceof InvitationError) return { ok: false, error: err.message };
-    console.error("[clients] contact invite failed:", err);
+    reportError("[clients] contact invite failed", err);
     return { ok: false, error: "The invitation was not sent. Try again." };
   }
 }

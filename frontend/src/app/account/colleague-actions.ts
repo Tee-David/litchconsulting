@@ -8,6 +8,7 @@ import { roleOf } from "@/lib/access";
 import { recordAudit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 import { createInvitation, InvitationError, markStepSafe, sendInvitationEmail } from "./colleague-lib";
+import { reportError } from "@/lib/report-error";
 
 /*
  * A client contact invites a colleague to THEIR company (R1.2): billing
@@ -37,14 +38,14 @@ export async function inviteColleagueAction(input: z.infer<typeof schema>): Prom
       message: parsed.data.message,
       invitedBy: me.id,
     });
-    after(() => sendInvitationEmail(invitation, token, me.name || me.email).catch((e) => console.error("[colleague] email failed:", e)));
+    after(() => sendInvitationEmail(invitation, token, me.name || me.email).catch((e) => reportError("[colleague] email failed", e)));
     await recordAudit({ action: "invitation.created", entity: "invitation", entityId: invitation.id, actorId: me.id, actorName: me.name || me.email, meta: { email: invitation.email, role: "client", access: parsed.data.access, clientId: c.id, by: "client" } });
     await markStepSafe(me.id, "colleague");
     revalidatePath("/account/welcome");
     return { ok: true, message: `Invitation sent to ${invitation.email}. It works for 7 days.` };
   } catch (err) {
     if (err instanceof InvitationError) return { ok: false, error: err.message };
-    console.error("[colleague] invite failed:", err);
+    reportError("[colleague] invite failed", err);
     return { ok: false, error: "The invitation was not sent. Try again." };
   }
 }

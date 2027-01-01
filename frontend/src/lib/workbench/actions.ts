@@ -39,6 +39,7 @@ import {
 } from "@/lib/litchai/workbench";
 import { ensureRelayed, requestContext, requestLinkedDocIds, workbenchAccess } from "./server";
 import { unreadableFile } from "@/lib/ai-words";
+import { reportError } from "@/lib/report-error";
 
 type Res<T = object> = ({ ok: true; message?: string } & T) | { ok: false; error: string };
 
@@ -54,7 +55,7 @@ function fail(e: unknown, fallback = "That did not work. Try again."): { ok: fal
   if (e instanceof Error && /fetch failed|ECONNREFUSED|ENOTFOUND|timed out/i.test(e.message)) {
     return { ok: false, error: "The analysis server did not answer. Try again in a minute." };
   }
-  console.error("[workbench]", e);
+  reportError("[workbench]", e);
   return { ok: false, error: e instanceof Error && e.message.length < 160 ? e.message : fallback };
 }
 

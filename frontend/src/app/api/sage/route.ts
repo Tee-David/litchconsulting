@@ -4,6 +4,7 @@ import { assistantChat, type AssistantResponse } from "@/lib/litchai/client";
 import { sageCaller } from "@/lib/sage/caller";
 import { db } from "@/lib/db/client";
 import { client } from "@/lib/db/schema";
+import { reportError } from "@/lib/report-error";
 
 // Cloud answers take a few seconds. A local-only client's answer runs on the
 // VM's model and can take over a minute, so keep the longer limit.
@@ -69,7 +70,7 @@ export async function POST(req: Request) {
       const reads = await import("@/lib/sage/app-reads");
       const need = result.needs_app_data;
       const data = await (staff ? reads.resolveStaffSageAppRead(need, caller.requestIds ?? []) : reads.resolveSageAppRead(need)).catch((e: unknown) => {
-        console.error("[sage] app read failed:", e instanceof Error ? e.message : e);
+        reportError("[sage] app read failed", e);
         return { error: "That data couldn't be read right now." };
       });
       result = await assistantChat(message, history, scope, clientId, { tools: true, data: { tool: need.tool, data } }, opts);
@@ -85,7 +86,7 @@ export async function POST(req: Request) {
     return NextResponse.json(result);
   } catch (err) {
     const raw = err instanceof Error ? err.message : "Sage relay failed";
-    console.error("[sage] relay error:", raw);
+    reportError("[sage] relay error", err);
     // Never a bare 500: Sage answers in words, with a next step.
     const f = relayFailure(raw);
     return NextResponse.json({ ...EMPTY, answer: f.answer, error: f.error });

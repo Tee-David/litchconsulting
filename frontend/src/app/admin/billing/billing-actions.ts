@@ -10,6 +10,7 @@ import { confirmTransferPayment, rejectTransferPayment } from "@/lib/payments/ba
 import { num } from "@/lib/invoice/money";
 import { actor, DENIED } from "../_lib/guard";
 import { remindInvoice } from "../attention-actions";
+import { reportError } from "@/lib/report-error";
 
 /*
  * Billing (R2.4): bank-transfer proofs, deposit terms, bulk
@@ -77,7 +78,7 @@ export async function confirmTransferAction(input: z.infer<typeof confirmSchema>
       message: inv?.status === "paid" ? `Confirmed. ${inv.number} is paid and the receipt was sent.` : `Confirmed. ${inv?.number ?? "The invoice"} is part paid.`,
     };
   } catch (e) {
-    console.error("[billing] confirm transfer", e);
+    reportError("[billing] confirm transfer", e);
     return { ok: false, error: "The transfer could not be confirmed. Try again." };
   }
 }
@@ -98,7 +99,7 @@ export async function rejectTransferAction(input: z.infer<typeof rejectSchema>):
     billingRevalidate(p.invoiceId);
     return { ok: true, message: "Marked as not matching. The client was told why." };
   } catch (e) {
-    console.error("[billing] reject transfer", e);
+    reportError("[billing] reject transfer", e);
     return { ok: false, error: "That did not save. Try again." };
   }
 }

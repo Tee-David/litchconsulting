@@ -8,6 +8,7 @@ import { formatMoney } from "@/lib/invoice/money";
 import { amountFor, isPayable } from "@/lib/payments/amounts";
 import { notifyClient, simpleEmail } from "@/lib/requests/people";
 import { notifyUsers, userIdsWithRole } from "@/lib/notifications";
+import { reportError } from "@/lib/report-error";
 
 /**
  * Bank transfer with proof. The client transfers, uploads the receipt (private
@@ -79,7 +80,7 @@ export async function submitTransferProof(input: {
     body: `${inv.billToCompany || inv.billToName || "A client"} uploaded a bank transfer receipt (${formatMoney(amount, inv.currency)}). Check the bank and confirm.`,
     link: `/admin/billing/payments?proof=${row.id}`,
     dedupeKey: `transfer-proof:${row.id}`,
-  }).catch((e) => console.error("[transfer] notify failed:", e));
+  }).catch((e) => reportError("[transfer] notify failed", e));
   return { ok: true, paymentId: row.id, amount };
 }
 

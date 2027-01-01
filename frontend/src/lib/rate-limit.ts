@@ -1,6 +1,7 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
+import { reportError } from "@/lib/report-error";
 
 /**
  * Rate limiting for public and abuse-prone endpoints.
@@ -66,7 +67,7 @@ export async function rateLimit(key: string, rule: RateLimitRule): Promise<RateL
     if (count <= rule.limit) return { ok: true, remaining: rule.limit - count };
     return { ok: false, retryAfterSeconds: Math.max(1, resetAt - nowSec) };
   } catch (err) {
-    console.error("[rate-limit] shared store unavailable, using per-instance fallback:", err);
+    reportError("[rate-limit] shared store unavailable, using per-instance fallback", err);
     return memoryLimit(key, rule);
   }
 }

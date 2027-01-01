@@ -7,6 +7,7 @@ import { verifyTurnstile } from "@/lib/turnstile";
 import { getCatalog } from "@/lib/services/catalog";
 import { isDisposableEmail } from "@/lib/block-disposable-email";
 import { createDraft, isDraftId, openDraft, updateDraft } from "./draft";
+import { reportError } from "@/lib/report-error";
 
 /*
  * Public writes for /get-started and sign-up (R1.6). Rate-limited per caller
@@ -62,7 +63,7 @@ export async function chooseServiceAction(input: z.infer<typeof chooseSchema>): 
     const row = await createDraft({ serviceSlug: svc.slug, answers });
     return { ok: true, draftId: row.id };
   } catch (err) {
-    console.error("[get-started] draft save failed:", err);
+    reportError("[get-started] draft save failed", err);
     return { ok: false, error: "We could not save your choice just now. Try again in a moment." };
   }
 }
@@ -98,7 +99,7 @@ export async function prepareSignupAction(input: z.infer<typeof signupSchema>): 
     const row = await createDraft({ serviceSlug: null, email: parsed.data.email, answers: { ...(company ? { company } : {}), ...consent } });
     return { ok: true, draftId: row.id };
   } catch (err) {
-    console.error("[signup] prepare failed:", err);
+    reportError("[signup] prepare failed", err);
     return { ok: false, error: "We could not start your sign-up just now. Try again in a moment." };
   }
 }

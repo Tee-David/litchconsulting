@@ -3,6 +3,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { sessionTwoStep, twoStepExemption } from "@/lib/db/schema";
 import type { Role } from "@/lib/access";
+import { reportError } from "@/lib/report-error";
 
 /**
  * Two-step sign-in policy (Tee-David, 2026-11-04): REQUIRED for admin and
@@ -31,7 +32,7 @@ export async function sessionVerified(sessionId: string): Promise<boolean> {
     return Boolean(row);
   } catch (err) {
     // Fail closed for the firm workspace: a DB error must not wave a session through.
-    console.error("[two-step] lookup failed:", err);
+    reportError("[two-step] lookup failed", err);
     return false;
   }
 }
@@ -46,7 +47,7 @@ export async function twoStepExempt(userId: string): Promise<boolean> {
     const [row] = await db.select({ id: twoStepExemption.userId }).from(twoStepExemption).where(eq(twoStepExemption.userId, userId)).limit(1);
     return Boolean(row);
   } catch (err) {
-    console.error("[two-step] exemption lookup failed:", err);
+    reportError("[two-step] exemption lookup failed", err);
     return false;
   }
 }

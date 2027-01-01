@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db/client";
 import { auditLog } from "@/lib/db/schema";
 import { getSessionUser } from "@/lib/server-user";
+import { reportError } from "@/lib/report-error";
 
 /**
  * Append one entry to the admin audit trail. Best-effort: any failure (DB
@@ -43,6 +44,6 @@ export async function recordAudit(input: {
       meta: (input.meta ?? null) as Record<string, unknown> | null,
     });
   } catch (err) {
-    console.error("[audit] failed to record", input.action, err);
+    reportError("[audit] failed to record", err, input.action);
   }
 }

@@ -13,6 +13,7 @@ import { getAccountUser, getSessionUser } from "@/lib/server-user";
 import { roleOf } from "@/lib/access";
 import { hideOnboarding, markStep, recordTour, reopenOnboarding } from "@/lib/onboarding";
 import { setPref, type NotifyCategory, CATEGORIES } from "@/lib/notifications";
+import { reportError } from "@/lib/report-error";
 
 /*
  * Self-service account actions (R1.4, R1.5). Every action is scoped to the
@@ -32,7 +33,7 @@ async function security(what: string, userId: string, email: string, name: strin
       const { deviceOf } = await import("./_lib");
       await sendTemplate("securityNotice", { name, what, when: new Date(), device: deviceOf(ua).label }, { to: email });
     } catch (err) {
-      console.error("[account] security email failed:", err);
+      reportError("[account] security email failed", err);
     }
   });
 }

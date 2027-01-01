@@ -21,6 +21,7 @@ import {
   emailRequestTerminal,
   emailCorrectionRequested,
 } from "@/lib/emails/requests";
+import { reportError } from "@/lib/report-error";
 
 type ActionResult = { ok: boolean; error?: string };
 
@@ -448,7 +449,7 @@ export async function syncRequestAiStatusAction(
       }
     } catch (err) {
       statuses[doc.id] = doc.litchaiStatus || "unknown";
-      console.error("litchai.sync failed", { documentId: doc.id, err });
+      reportError("litchai.sync failed", err, { documentId: doc.id });
     }
   }
   revalidateRequest(requestId);

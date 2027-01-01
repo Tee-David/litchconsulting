@@ -5,6 +5,7 @@ import { payment, invoice } from "@/lib/db/schema";
 import { isValidWebhookSignature, type PaystackTransaction } from "@/lib/paystack";
 import { applySuccessfulPayment } from "@/lib/payments/apply";
 import { notifyAdmin } from "@/lib/notify";
+import { reportError } from "@/lib/report-error";
 
 export const dynamic = "force-dynamic";
 
@@ -96,7 +97,7 @@ export async function POST(req: Request) {
     // reach their invoice. applySuccessfulPayment is idempotent (conditional
     // UPDATE on the payment row), so a retry is always safe — let Paystack
     // redeliver (3-min x4, then hourly for 72h).
-    console.error("[paystack] webhook handler error — returning 503 for retry:", err);
+    reportError("[paystack] webhook handler error — returning 503 for retry", err);
     return NextResponse.json({ error: "temporarily unavailable" }, { status: 503 });
   }
 

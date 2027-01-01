@@ -6,6 +6,7 @@ import { sendTemplate } from "@/lib/email-templates";
 import type { DigestRequest } from "@/lib/emails/digest";
 import { ACTIVE_STATUSES, STATUS_LABELS, type RequestStatus } from "@/lib/requests/status";
 import { formatMoney, num } from "@/lib/invoice/money";
+import { reportError } from "@/lib/report-error";
 
 export const dynamic = "force-dynamic";
 
@@ -140,7 +141,7 @@ export async function GET(req: Request) {
       );
       summary.sent++;
     } catch (err) {
-      console.error("[digest] send failed for", c.id, err);
+      reportError("[digest] send failed", err, c.id);
       summary.skipped++;
     }
   }

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { runDatabaseBackup } from "@/lib/backup/db-backup";
+import { reportError } from "@/lib/report-error";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -16,7 +17,7 @@ export async function GET(req: Request) {
     const result = await runDatabaseBackup();
     return NextResponse.json({ ok: true, ...result });
   } catch (err) {
-    console.error("[backup] failed:", err);
+    reportError("[backup] failed", err);
     return NextResponse.json(
       { ok: false, error: err instanceof Error ? err.message : "backup failed" },
       { status: 500 }

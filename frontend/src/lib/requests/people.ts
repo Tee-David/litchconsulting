@@ -3,6 +3,7 @@ import { eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { client, clientMember, requestAssignment, serviceRequest, user } from "@/lib/db/schema";
 import { notifyUsers, userIdsWithRole, type NotifyCategory } from "@/lib/notifications";
+import { reportError } from "@/lib/report-error";
 
 /**
  * Who is on a request, and "tell the firm / tell the client" helpers that fan
@@ -90,7 +91,7 @@ export async function notifyFirm(requestId: string | null, note: Note & { adminL
       staffOnly.length ? notifyUsers({ ...note, userIds: staffOnly, link: staffLink }) : Promise.resolve(),
     ]);
   } catch (err) {
-    console.error("[notifyFirm] failed:", err);
+    reportError("[notifyFirm] failed", err);
   }
 }
 
@@ -100,6 +101,6 @@ export async function notifyClient(clientId: string, note: Note & { link: string
     const ids = await clientUserIds(clientId);
     await notifyUsers({ ...note, userIds: ids });
   } catch (err) {
-    console.error("[notifyClient] failed:", err);
+    reportError("[notifyClient] failed", err);
   }
 }

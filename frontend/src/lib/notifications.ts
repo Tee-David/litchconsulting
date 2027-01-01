@@ -2,6 +2,7 @@ import "server-only";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { notification, notificationPref, user } from "@/lib/db/schema";
+import { reportError } from "@/lib/report-error";
 
 /**
  * One event → bell + email + push, per recipient, honouring each user's
@@ -79,7 +80,7 @@ export async function notifyUsers(input: NotifyInput): Promise<void> {
       )
       .onConflictDoNothing();
   } catch (err) {
-    console.error("[notify] bell insert failed:", err);
+    reportError("[notify] bell insert failed", err);
   }
 
   const [prefRows, users] = await Promise.all([
@@ -111,7 +112,7 @@ export async function notifyUsers(input: NotifyInput): Promise<void> {
     for (const to of emailTo) {
       tasks.push(
         sendEmail({ to, subject: input.email.subject, html: input.email.html, dedupeKey: `${input.dedupeKey}:${to}` }).catch((e) =>
-          console.error("[notify] email failed:", e),
+          reportError("[notify] email failed", e),
         ),
       );
     }
@@ -120,7 +121,7 @@ export async function notifyUsers(input: NotifyInput): Promise<void> {
     const { pushToUsers } = await import("@/lib/push");
     tasks.push(
       pushToUsers(pushTo, { title: input.title, body: input.body, url: input.link ? `${base}${input.link}` : undefined }).catch((e) =>
-        console.error("[notify] push failed:", e),
+        reportError("[notify] push failed", e),
       ),
     );
   }

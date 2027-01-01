@@ -6,6 +6,7 @@ import { auditForEntity } from "@/lib/db/queries/audit";
 import { recordAudit } from "@/lib/audit";
 import { sendTemplate } from "@/lib/email-templates";
 import { formatMoney, num } from "@/lib/invoice/money";
+import { reportError } from "@/lib/report-error";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -128,7 +129,7 @@ export async function GET(req: Request) {
       });
       sent += 1;
     } catch (err) {
-      console.error(`[cron/reminders] ${inv.number} failed:`, err);
+      reportError("[cron/reminders] failed", err, inv.number);
     }
   }
 

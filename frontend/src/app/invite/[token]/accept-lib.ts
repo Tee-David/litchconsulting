@@ -7,6 +7,7 @@ import { recordAudit } from "@/lib/audit";
 import { homeFor } from "@/lib/access";
 import { siteOrigin } from "@/lib/site-url";
 import type { Redeemed, RedeemFailure } from "@/lib/invitations";
+import { reportError } from "@/lib/report-error";
 
 /** Shared by the password accept action and the Google callback route (not a server action). */
 export const REASON: Record<RedeemFailure, string> = {
@@ -48,7 +49,7 @@ export async function afterAccepted(res: Extract<Redeemed, { ok: true }>, method
         );
       }
     } catch (err) {
-      console.error("[invite] follow-up emails failed:", err);
+      reportError("[invite] follow-up emails failed", err);
     }
   });
 

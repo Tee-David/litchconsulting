@@ -3,6 +3,7 @@ import type { ServiceRequest } from "@/lib/db/schema";
 import { sendTemplate } from "@/lib/email-templates";
 import { notifyAdmin } from "@/lib/notify";
 import { STATUS_LABELS, type RequestStatus } from "@/lib/requests/status";
+import { reportError } from "@/lib/report-error";
 
 /**
  * Service-request lifecycle emails (R6.1): every client-facing one renders
@@ -27,7 +28,7 @@ async function safeSend(fn: () => Promise<unknown>) {
   try {
     await fn();
   } catch (err) {
-    console.error("[emails/requests] send failed:", err);
+    reportError("[emails/requests] send failed", err);
   }
 }
 

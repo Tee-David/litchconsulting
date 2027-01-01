@@ -6,6 +6,7 @@ import { invoiceHtml } from "./invoice-html";
 import { renderHtmlPdf } from "./render-html";
 import type { InvoiceData } from "@/lib/invoice/types";
 import type { Issuer } from "@/lib/invoice/issuer";
+import { reportError } from "@/lib/report-error";
 
 /** Generate a QR code as a PNG data-URI (embeds in the PDF and the email). */
 export async function qrDataUrl(url: string): Promise<string> {
@@ -33,7 +34,7 @@ export async function renderInvoicePdf(
       footerLabel: label,
     });
   } catch (err) {
-    console.error("[invoice-pdf] HTML→PDF failed, using @react-pdf fallback:", err instanceof Error ? err.message : err);
+    reportError("[invoice-pdf] HTML→PDF failed, using @react-pdf fallback", err);
     // InvoiceDocument is a pure (hook-free) component returning a <Document>;
     // calling it yields the DocumentElement renderToBuffer expects.
     return renderToBuffer(InvoiceDocument({ data, variant, issuer, qrDataUrl: qr }));
