@@ -10,6 +10,7 @@ import { postEncryptedDocument } from "@/lib/litchai/blind-relay";
 import { WorkbenchError, wbAttach, wbStart } from "@/lib/litchai/workbench";
 import { requestContext, workbenchAccess } from "@/lib/workbench/server";
 import { unreadableFile } from "@/lib/ai-words";
+import { reportError } from "@/lib/report-error";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -105,7 +106,7 @@ export async function POST(req: Request) {
         : unreadableFile(e.message) ?? e.message;
       return bad(msg, 422);
     }
-    console.error("[workbench upload]", e);
+    reportError("[workbench upload]", e);
     return bad("The file could not be added. Try again in a minute.", 502);
   }
 }

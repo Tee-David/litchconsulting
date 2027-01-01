@@ -17,6 +17,7 @@ import {
   type EngagementAskResponse,
   type SelectionResult,
 } from "@/lib/litchai/client";
+import { reportError } from "@/lib/report-error";
 
 type Result<T = unknown> = { ok: boolean; error?: string } & Partial<T>;
 
@@ -198,7 +199,7 @@ export async function retryDocumentAction(documentId: number): Promise<Result> {
     revalidatePath("/admin/analyses");
     return { ok: true };
   } catch (err) {
-    console.error("[analyses] retry failed:", err);
+    reportError("[analyses] retry failed", err);
     return { ok: false, error: "The AI engine did not accept the retry. Try again in a minute." };
   }
 }

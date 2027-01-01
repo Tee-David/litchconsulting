@@ -17,6 +17,7 @@ import { notifyAdmin } from "@/lib/notify";
 import { sweepRateLimits } from "@/lib/rate-limit";
 import { recordAudit } from "@/lib/audit";
 import { eraseClientData, ERASURE_HOLD_DAYS } from "@/lib/privacy/erase";
+import { reportError } from "@/lib/report-error";
 
 export const dynamic = "force-dynamic";
 
@@ -166,7 +167,7 @@ export async function GET(req: Request) {
       });
       summary.erased++;
     } catch (e) {
-      console.error("[sweep] erasure failed", c.id, e);
+      reportError("[sweep] erasure failed", e, c.id);
       summary.erasureFailures++;
     }
   }

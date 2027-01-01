@@ -12,6 +12,7 @@ import { koboFromTotal, type PaystackTransaction } from "@/lib/paystack";
 import { notifyAdmin } from "@/lib/notify";
 import { recordAudit } from "@/lib/audit";
 import type { RequiredDocument } from "@/lib/services/catalog";
+import { reportError } from "@/lib/report-error";
 
 /**
  * THE single place a payment becomes money. All three entry points delegate
@@ -271,7 +272,7 @@ export async function applyInvoicePaid(
       }
     }
   } catch (err) {
-    console.error("[payments] receipt email failed:", err);
+    reportError("[payments] receipt email failed", err);
   }
 
   await recordAudit({

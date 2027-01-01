@@ -1,4 +1,5 @@
 import "server-only";
+import { reportError } from "@/lib/report-error";
 
 /**
  * Cloudflare Turnstile server-side verification.
@@ -41,10 +42,10 @@ export async function verifyTurnstile(token: unknown, ip?: string, policy: Turns
     data = (await res.json()) as typeof data;
   } catch (err) {
     if (policy === "closed") {
-      console.error("[turnstile] verify unavailable, refusing (fail closed):", err);
+      reportError("[turnstile] verify unavailable, refusing (fail closed)", err);
       return { ok: false, unavailable: true, error: "The security check could not run just now. Wait a minute, then try again." };
     }
-    console.error("[turnstile] verify unavailable, allowing (fail open):", err);
+    reportError("[turnstile] verify unavailable, allowing (fail open)", err);
     return { ok: true, skipped: true };
   }
   if (data.success) return { ok: true };

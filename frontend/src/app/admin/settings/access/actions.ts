@@ -11,6 +11,7 @@ import { getSessionUser, isAdmin } from "@/lib/server-user";
 import { createInvitation, InvitationError, reissueInvitation, revokeInvitation, sendInvitationEmail } from "@/lib/invitations";
 import { resetTwoStep, setTwoStepExempt } from "@/lib/two-step";
 import { changeUserRoleAction } from "../actions";
+import { reportError } from "@/lib/report-error";
 
 /*
  * Settings → Team and access (R1.3). Admin only; every write is audit-logged.
@@ -40,13 +41,13 @@ export async function inviteTeamMemberAction(input: z.infer<typeof inviteSchema>
   if (!parsed.success) return { ok: false, error: "Enter a valid email and choose a role." };
   try {
     const { invitation, token } = await createInvitation({ email: parsed.data.email, role: parsed.data.role, message: parsed.data.message, invitedBy: me.id });
-    after(() => sendInvitationEmail(invitation, token, me.name || me.email).then(() => undefined).catch((e) => console.error("[access] invite email failed:", e)));
+    after(() => sendInvitationEmail(invitation, token, me.name || me.email).then(() => undefined).catch((e) => reportError("[access] invite email failed", e)));
     await recordAudit({ action: "invitation.created", entity: "invitation", entityId: invitation.id, actorId: me.id, actorName: me.name || me.email, meta: { email: invitation.email, role: invitation.role } });
     revalidatePath(PATH);
     return { ok: true, message: `Invitation sent to ${invitation.email}. It works for 7 days.` };
   } catch (err) {
     if (err instanceof InvitationError) return { ok: false, error: err.message };
-    console.error("[access] invite failed:", err);
+    reportError("[access] invite failed", err);
     return { ok: false, error: "The invitation was not sent. Try again." };
   }
 }
@@ -57,7 +58,7 @@ export async function resendInvitationAction(id: string): Promise<Res> {
   if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return { ok: false, error: "Unknown invitation." };
   try {
     const { invitation, token } = await reissueInvitation(id);
-    after(() => sendInvitationEmail(invitation, token, me.name || me.email).then(() => undefined).catch((e) => console.error("[access] resend email failed:", e)));
+    after(() => sendInvitationEmail(invitation, token, me.name || me.email).then(() => undefined).catch((e) => reportError("[access] resend email failed", e)));
     await recordAudit({ action: "invitation.resent", entity: "invitation", entityId: invitation.id, actorId: me.id, actorName: me.name || me.email, meta: { email: invitation.email, role: invitation.role } });
     revalidatePath(PATH);
     return { ok: true, message: `Sent again to ${invitation.email}. The old link no longer works.` };
@@ -105,7 +106,7 @@ export async function resetTwoStepAction(userId: string): Promise<Res> {
       const { sendTemplate } = await import("@/lib/email-templates");
       await sendTemplate("securityNotice", { name: u.name, what: `${me.name || "An Admin"} reset your two-step sign-in`, when: new Date(), device: "Team and access" }, { to: u.email });
     } catch (err) {
-      console.error("[access] reset notice failed:", err);
+      reportError("[access] reset notice failed", err);
     }
   });
   revalidatePath(PATH);
@@ -143,7 +144,7 @@ export async function setTwoStepRequiredAction(userId: string, required: boolean
         { to: u.email },
       );
     } catch (err) {
-      console.error("[access] two-step rule notice failed:", err);
+      reportError("[access] two-step rule notice failed", err);
     }
   });
   revalidatePath(PATH);

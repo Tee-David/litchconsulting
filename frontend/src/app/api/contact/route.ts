@@ -6,6 +6,7 @@ import { lead } from "@/lib/db/schema";
 import { sendTemplate } from "@/lib/email-templates";
 import { rateLimit, RATE_LIMITS, callerKey, callerIp, tooManyRequests } from "@/lib/rate-limit";
 import { verifyTurnstile, turnstileTokenFrom } from "@/lib/turnstile";
+import { reportError } from "@/lib/report-error";
 
 export async function POST(req: Request) {
   const limited = await rateLimit(callerKey(req.headers, "contact"), RATE_LIMITS.contact);
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
       ),
     });
   } catch (err) {
-    console.error("[contact] lead insert failed:", err);
+    reportError("[contact] lead insert failed", err);
   }
 
   const to = process.env.CONTACT_TO_EMAIL || site.email;
@@ -61,7 +62,7 @@ export async function POST(req: Request) {
     },
     { to, replyTo: data.email, audience: "admin" },
   ).catch((err) => {
-    console.error("[contact] email send failed:", err);
+    reportError("[contact] email send failed", err);
     return { delivered: false as const };
   });
 

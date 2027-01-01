@@ -254,6 +254,7 @@ Next reads `frontend/.env*`, so **local dev uses `frontend/.env.local`**. Secret
 | `INVOICE_FROM_EMAIL` / `INVOICE_BANK_NAME` / `INVOICE_ACCOUNT_NAME` / `INVOICE_ACCOUNT_NUMBER` | Issuer details on invoices/receipts (optional overrides) |
 | `NEXT_PUBLIC_CALCOM_LINK` / `CALCOM_WEBHOOK_SECRET` | Cal.com booking |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Admin web push (`npx web-push generate-vapid-keys`) |
+| `SENTRY_DSN` | Optional. Sends an alert for each server fault, with no client detail in it (off when unset) |
 | `CRON_SECRET` | Guards `/api/cron/*` and manual "Back up now" |
 | `LITCHAI_API_URL` | LitchAI base URL, LitchAI features are gated on this |
 | `LITCHAI_PUBLIC_KEY` | Blind-relay envelope encryption key (PEM; 

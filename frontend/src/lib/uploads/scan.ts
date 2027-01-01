@@ -2,6 +2,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { expense, payment, serviceRequestDocument } from "@/lib/db/schema";
+import { reportError } from "@/lib/report-error";
 
 /**
  * Virus scanning for private uploads (client documents, deliverables, transfer
@@ -62,7 +63,7 @@ async function tellAdminsInfected(what: string, signature: string | null, link: 
     });
     await recordAudit({ action: "upload.infected", entity: "upload", actorName: "virus scan", meta: { what, signature } });
   } catch (err) {
-    console.error("[scan] could not notify admins:", err);
+    reportError("[scan] could not notify admins", err);
   }
 }
 

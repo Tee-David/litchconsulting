@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getAuthSession, twoStepState } from "@/lib/server-user";
 import { roleOf } from "@/lib/access";
 import { destinationFor, safePath } from "@/lib/post-auth";
+import { reportError } from "@/lib/report-error";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +52,7 @@ export async function GET(req: NextRequest) {
       const row = await claimDraft(draft, { id: u.id, email: u.email, name: u.name });
       if (row?.serviceSlug) return to(`/dashboard/requests/new?draft=${row.id}`);
     } catch (err) {
-      console.error("[continue] draft claim failed:", err);
+      reportError("[continue] draft claim failed", err);
     }
   }
 

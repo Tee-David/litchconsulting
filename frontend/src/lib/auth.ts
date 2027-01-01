@@ -3,6 +3,7 @@ import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from "b
 import { twoFactor } from "better-auth/plugins/two-factor";
 import { after } from "next/server";
 import { pool } from "./db/pg-pool";
+import { reportError } from "@/lib/report-error";
 
 /**
  * Better Auth server instance (Next.js, same-origin httpOnly cookies).
@@ -45,7 +46,7 @@ const lib = {
 
 /** Best-effort side work that must survive the response on Vercel. */
 function background(task: () => Promise<unknown>) {
-  const run = () => task().catch((err) => console.error("[auth] background task failed:", err));
+  const run = () => task().catch((err) => reportError("[auth] background task failed", err));
   try {
     after(run);
   } catch {
@@ -236,7 +237,7 @@ export const auth = betterAuth({
               await markSessionVerified(session.id, session.userId);
             }
           } catch (err) {
-            console.error("[auth] two-step mark failed:", err);
+            reportError("[auth] two-step mark failed", err);
           }
           // Sign-in history (shown on /account/security and in the audit log).
           if (path && !path.startsWith("/two-factor/enable")) {
@@ -301,7 +302,7 @@ export const auth = betterAuth({
             await markSessionVerified(s.session.id, s.user.id);
           }
         } catch (err) {
-          console.error("[auth] two-step mark (in-session) failed:", err);
+          reportError("[auth] two-step mark (in-session) failed", err);
         }
       }
       // Failed password sign-ins go into the person's sign-in history.

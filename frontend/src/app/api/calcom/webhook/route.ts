@@ -5,6 +5,7 @@ import { db } from "@/lib/db/client";
 import { consultation, client, lead } from "@/lib/db/schema";
 import { notifyAdmin } from "@/lib/notify";
 import { formatDateTime } from "@/lib/format-date";
+import { reportError } from "@/lib/report-error";
 
 export const dynamic = "force-dynamic";
 
@@ -101,7 +102,7 @@ export async function POST(req: Request) {
               detail: `Consultation ${p.startTime ? formatDateTime(p.startTime) : "(time TBC)"} — ${p.title ?? "booking"}`,
             });
           } catch (err) {
-            console.error("[calcom] lead insert failed:", err);
+            reportError("[calcom] lead insert failed", err);
           }
         }
 
@@ -129,7 +130,7 @@ export async function POST(req: Request) {
         break;
     }
   } catch (err) {
-    console.error("[calcom] webhook handler error:", err);
+    reportError("[calcom] webhook handler error", err);
   }
 
   return NextResponse.json({ ok: true });

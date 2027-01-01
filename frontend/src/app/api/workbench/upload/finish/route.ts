@@ -7,6 +7,7 @@ import { ArchivePasswordError, postEncryptedArchive, postEncryptedDocument } fro
 import { WorkbenchError } from "@/lib/litchai/workbench";
 import { unreadableFile } from "@/lib/ai-words";
 import { ARCHIVE_EXT, WB_MAX_BYTES, WB_MIME, checkStageToken, placeDocuments, uploadTarget } from "@/lib/workbench/upload-server";
+import { reportError } from "@/lib/report-error";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -91,7 +92,7 @@ export async function POST(req: Request) {
     }
     await deletePrivateObject(key).catch(() => {});
     if (e instanceof WorkbenchError) return bad(unreadableFile(e.message) ?? e.message, 422);
-    console.error("[workbench upload finish]", e);
+    reportError("[workbench upload finish]", e);
     return bad(e instanceof Error && e.message.length < 200 ? e.message : "The file could not be added. Try again in a minute.", 502);
   }
 }

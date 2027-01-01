@@ -3,6 +3,7 @@ import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { auditLog, client, invitation, orgSettings, serviceOffering, serviceRequest, user, userOnboarding } from "@/lib/db/schema";
 import type { Role } from "@/lib/access";
+import { reportError } from "@/lib/report-error";
 
 /**
  * First-run onboarding per role (R1.5). A short checklist that stays on the
@@ -262,7 +263,7 @@ export async function onboardingFor(u: { id: string; email: string; name: string
       completedAt: row?.completedAt ? row.completedAt.toISOString() : null,
     };
   } catch (err) {
-    console.error("[onboarding] failed:", err);
+    reportError("[onboarding] failed", err);
     return null;
   }
 }

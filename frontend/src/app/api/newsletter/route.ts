@@ -6,6 +6,7 @@ import { lead } from "@/lib/db/schema";
 import { sendTemplate } from "@/lib/email-templates";
 import { rateLimit, RATE_LIMITS, callerKey, callerIp, tooManyRequests } from "@/lib/rate-limit";
 import { verifyTurnstile, turnstileTokenFrom } from "@/lib/turnstile";
+import { reportError } from "@/lib/report-error";
 
 export async function POST(req: Request) {
   const limited = await rateLimit(callerKey(req.headers, "newsletter"), RATE_LIMITS.newsletter);
@@ -30,7 +31,7 @@ export async function POST(req: Request) {
   try {
     await db.insert(lead).values({ email, source: "newsletter" });
   } catch (err) {
-    console.error("[newsletter] lead insert failed:", err);
+    reportError("[newsletter] lead insert failed", err);
   }
 
   after(() =>
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
         why: "You got this because someone subscribed on litchconsulting.com.",
       },
       { to: process.env.CONTACT_TO_EMAIL || site.email, audience: "admin", dedupeKey: `newsletter:${email.toLowerCase()}` },
-    ).catch((err) => console.error("[newsletter] email send failed:", err)),
+    ).catch((err) => reportError("[newsletter] email send failed", err)),
   );
 
   return NextResponse.json({ ok: true, delivered: true });
